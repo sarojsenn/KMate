@@ -7,7 +7,9 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 const NAV_LINKS = [
   { label: 'Home',         href: '/' },
-  { label: 'Swap Board',   href: '/swap' },
+  { label: 'Placements',   href: '/placements' },
+  { label: 'DSA Hub',      href: '/dsa' },
+  { label: 'Community',    href: '/community' },
   { label: 'Timetable',    href: '/timetable' },
 ];
 

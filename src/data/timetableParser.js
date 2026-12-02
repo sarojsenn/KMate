@@ -1,7 +1,7 @@
 /**
  * timetableParser.js
  * Parses the raw timetable_dataset.json and provides structured helpers
- * for building combined schedules from Core + PE-1 + PE-2 selections.
+ * for building combined schedules from Core + elective selections.
  */
 
 import rawData from '../../data/timetable_dataset.json';
@@ -16,9 +16,18 @@ export function getStudentInfo(rollNo) {
 export function constructStudentKeys(student) {
   if (!student) return null;
   const coreKey = student.core ? `${student.core.branch}__${student.core.section}` : '';
-  const pe1Key = student.pe1 ? `${student.pe1.subject}-S5-PE1__${student.pe1.section}` : '';
-  const pe2Key = student.pe2 ? `${student.pe2.subject}-S5-PE2__${student.pe2.section}` : '';
-  return { coreKey, pe1Key, pe2Key };
+  const isSem6 = student.core?.branch?.includes('S6');
+
+  const pe1Key = !isSem6 && student.pe1
+    ? `${student.pe1.subject}-S5-PE1__${student.pe1.section}`
+    : '';
+  const pe2Key = !isSem6 && student.pe2
+    ? `${student.pe2.subject}-S5-PE2__${student.pe2.section}`
+    : '';
+  const pe3Key = isSem6 && student.pe1
+    ? `${student.pe1.subject}-S6-PE3__${student.pe1.section}`
+    : (student.pe3 ? `${student.pe3.subject}-S6-PE3__${student.pe3.section}` : '');
+  return { coreKey, pe1Key, pe2Key, pe3Key };
 }
 
 // ─── Semesters ────────────────────────────────────────────────────────────────
@@ -38,6 +47,11 @@ export function getPe1Keys(sem) {
 export function getPe2Keys(sem) {
   if (!rawData.index[sem] || !rawData.index[sem].pe2) return [];
   return Object.values(rawData.index[sem].pe2).flat();
+}
+
+export function getPe3Keys(sem) {
+  if (!rawData.index[sem] || !rawData.index[sem].pe3) return [];
+  return Object.values(rawData.index[sem].pe3).flat();
 }
 
 // ─── Human-readable labels ────────────────────────────────────────────────────
@@ -66,6 +80,13 @@ const PE_FULL_NAMES = {
   DSA:   'Data Science and Analytics',
   NIC:   'Nature Inspired Computing',
   MLC:   'Machine Learning Concepts',
+  ASD:   'Applied Software Development',
+  CC:    'Cloud Computing',
+  CV:    'Computer Vision',
+  NLP:   'Natural Language Processing',
+  PCRY:  'Post Quantum Cryptography',
+  RL:    'Reinforcement Learning',
+  SPM:   'Software Project Management',
 };
 
 export function electiveName(key) {
@@ -79,9 +100,9 @@ export function electiveName(key) {
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 
 /**
- * Build a combined weekly schedule from three group keys.
+ * Build a combined weekly schedule from core and elective group keys.
  */
-export function buildCombinedSchedule(coreKey, pe1Key, pe2Key) {
+export function buildCombinedSchedule(coreKey, pe1Key, pe2Key, pe3Key) {
   const combined = {};
 
   for (const day of DAYS) {
@@ -113,6 +134,7 @@ export function buildCombinedSchedule(coreKey, pe1Key, pe2Key) {
     addSlots(coreKey, 'core');
     addSlots(pe1Key,  'pe1');
     addSlots(pe2Key,  'pe2');
+    addSlots(pe3Key,  'pe3');
 
     // Sort by period number
     slots.sort((a, b) => {

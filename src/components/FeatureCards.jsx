@@ -4,27 +4,27 @@ import { Link } from 'react-router-dom';
 
 const FEATURES = [
   {
-    icon: <FiRefreshCw size={24} />,
-    title: 'Smart Section Swapping',
-    description: 'Post your current section, specify what you need, and let the algorithm find perfect mutual matches instantly.',
-    link: '/swap',
-    linkText: 'Go to Swap Board',
+    icon: <FiCalendar size={24} />,
+    title: 'Academic Hub & Timetables',
+    description: 'Easily view and manage your 5th-semester timetables, core subjects, and electives with unified daily and weekly schedule views.',
+    link: '/timetable',
+    linkText: 'View Timetable',
     color: 'emerald'
   },
   {
-    icon: <FiCalendar size={24} />,
-    title: '5th Semester Timetables',
-    description: 'Easily view and manage your CSE core, PE-1, and PE-2 electives with unified daily and weekly schedule views.',
-    link: '/timetable',
-    linkText: 'View Timetable',
+    icon: <FiRefreshCw size={24} />,
+    title: 'Placement & DSA Prep',
+    description: 'Access company-specific question banks, curated DSA notes, and interview experiences to ace your campus placements.',
+    link: '/placements',
+    linkText: 'Explore Placements',
     color: 'blue'
   },
   {
     icon: <FiUsers size={24} />,
-    title: 'Active Community Board',
-    description: 'Connect with other students directly, negotiate complex swaps, and stay up to date with real-time campus activity.',
-    link: '/swap',
-    linkText: 'Browse Community',
+    title: 'Student Community',
+    description: 'Connect with peers, share interview experiences, and stay up to date with the latest campus news and placement drives.',
+    link: '/community',
+    linkText: 'Join Community',
     color: 'purple'
   }
 ];
@@ -49,7 +49,7 @@ export default function FeatureCards() {
             transition={{ delay: 0.1 }}
             className="text-lg text-gray-500 dark:text-gray-400 max-w-2xl mx-auto"
           >
-            KMate combines section swapping capabilities with your complete academic timetable, built specifically for KIIT students.
+            KMate combines your complete academic timetable, placement preparation resources, and student community in one place.
           </motion.p>
         </div>
 

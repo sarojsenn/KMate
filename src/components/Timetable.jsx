@@ -6,6 +6,7 @@ import {
   getCoreKeys,
   getPe1Keys,
   getPe2Keys,
+  getPe3Keys,
   getStudentInfo,
   constructStudentKeys,
   groupLabel,
@@ -37,6 +38,11 @@ const SOURCE_STYLE = {
     dot:   'bg-purple-400',
     badge: 'bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-500/30',
     label: 'PE-2',
+  },
+  pe3: {
+    dot:   'bg-amber-400',
+    badge: 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30',
+    label: 'PE-3',
   },
 };
 
@@ -287,10 +293,12 @@ export default function Timetable() {
   const coreKeys = useMemo(() => getCoreKeys(sem), [sem]);
   const pe1Keys  = useMemo(() => getPe1Keys(sem), [sem]);
   const pe2Keys  = useMemo(() => getPe2Keys(sem), [sem]);
+  const pe3Keys  = useMemo(() => getPe3Keys(sem), [sem]);
 
   const [coreKey, setCoreKey] = useState(coreKeys[0] ?? '');
   const [pe1Key,  setPe1Key]  = useState(pe1Keys[0]  ?? '');
   const [pe2Key,  setPe2Key]  = useState(pe2Keys[0]  ?? '');
+  const [pe3Key,  setPe3Key]  = useState(pe3Keys[0]  ?? '');
 
   const [rollNoInput, setRollNoInput] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
@@ -299,20 +307,22 @@ export default function Timetable() {
     setCoreKey(prev => coreKeys.includes(prev) ? prev : (coreKeys[0] ?? ''));
     setPe1Key(prev => pe1Keys.includes(prev) ? prev : (pe1Keys[0] ?? ''));
     setPe2Key(prev => pe2Keys.includes(prev) ? prev : (pe2Keys[0] ?? ''));
-  }, [coreKeys, pe1Keys, pe2Keys]);
+    setPe3Key(prev => pe3Keys.includes(prev) ? prev : (pe3Keys[0] ?? ''));
+  }, [coreKeys, pe1Keys, pe2Keys, pe3Keys]);
 
   const handleRollNoSearch = (e) => {
     e.preventDefault();
     const student = getStudentInfo(rollNoInput.trim());
     if (student) {
        const keys = constructStudentKeys(student);
-       setSem('Sem 5'); // Currently dataset only supports Sem 5 roll numbers
+       setSem('Sem 6');
        setCoreKey(keys.coreKey);
        setPe1Key(keys.pe1Key);
        setPe2Key(keys.pe2Key);
+       setPe3Key(keys.pe3Key);
        setErrorMsg('');
     } else {
-       setErrorMsg('Roll number not found. Make sure it is a valid 5th-semester roll number.');
+       setErrorMsg('Roll number not found. Make sure it is a valid 6th-semester roll number.');
     }
   };
 
@@ -323,10 +333,11 @@ export default function Timetable() {
   const coreOptions = useMemo(() => coreKeys.map(k => ({ value: k, label: groupLabel(k) })), [coreKeys]);
   const pe1Options  = useMemo(() => pe1Keys.map(k  => ({ value: k, label: `${electiveName(k)} — ${groupLabel(k)}` })), [pe1Keys]);
   const pe2Options  = useMemo(() => pe2Keys.map(k  => ({ value: k, label: `${electiveName(k)} — ${groupLabel(k)}` })), [pe2Keys]);
+  const pe3Options  = useMemo(() => pe3Keys.map(k  => ({ value: k, label: `${electiveName(k)} — ${groupLabel(k)}` })), [pe3Keys]);
 
   const schedule = useMemo(
-    () => buildCombinedSchedule(coreKey, pe1Key, pe2Key),
-    [coreKey, pe1Key, pe2Key]
+    () => buildCombinedSchedule(coreKey, pe1Key, pe2Key, pe3Key),
+    [coreKey, pe1Key, pe2Key, pe3Key]
   );
 
   const selectedDay = DAYS_LIST[dayIdx];
@@ -367,7 +378,7 @@ export default function Timetable() {
           <form onSubmit={handleRollNoSearch} className="mb-6 flex flex-col sm:flex-row items-start sm:items-end gap-3 pb-6 border-b border-gray-100 dark:border-white/8">
             <div className="flex-1 min-w-0 w-full">
               <label htmlFor="roll-input" className="block text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2">
-                Fetch by Roll Number (5th Sem)
+                Fetch by Roll Number (6th Sem)
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
@@ -378,7 +389,7 @@ export default function Timetable() {
                   id="roll-input"
                   value={rollNoInput}
                   onChange={(e) => setRollNoInput(e.target.value)}
-                  placeholder="e.g. 2305231"
+                  placeholder="e.g. 22052022"
                   className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 dark:border-white/10
                              bg-white dark:bg-[#1a1a1a] text-gray-900 dark:text-white
                              text-sm font-semibold focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none transition-colors"
@@ -432,6 +443,15 @@ export default function Timetable() {
                 options={pe2Options}
               />
             )}
+            {pe3Options.length > 0 && (
+              <TimetableSelect
+                id="pe3-select"
+                label="Professional Elective 3 (PE-3)"
+                value={pe3Key}
+                onChange={setPe3Key}
+                options={pe3Options}
+              />
+            )}
           </div>
 
           {/* Summary + View toggle row */}
@@ -449,6 +469,12 @@ export default function Timetable() {
                 <>
                   {' + '}
                   <strong className="text-gray-800 dark:text-gray-200 font-semibold">{groupLabel(pe2Key)}</strong>
+                </>
+              )}
+              {pe3Key && (
+                <>
+                  {' + '}
+                  <strong className="text-gray-800 dark:text-gray-200 font-semibold">{groupLabel(pe3Key)}</strong>
                 </>
               )}
             </p>
